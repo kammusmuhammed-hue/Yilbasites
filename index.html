@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>🎄 Gizli Yılbaşı Mesaj Ağacı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:#fff;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+}
+.box{
+background:rgba(255,255,255,.12);
+padding:20px;
+border-radius:15px;
+width:90%;
+max-width:420px;
+text-align:center;
+}
+input,button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border-radius:10px;
+border:none;
+}
+button{
+background:#1db954;
+color:#fff;
+font-weight:bold;
+cursor:pointer;
+}
+.tree{position:relative;width:220px;height:320px;margin:20px auto;}
+.layer{
+position:absolute;left:50%;transform:translateX(-50%);
+border-left:110px solid transparent;
+border-right:110px solid transparent;
+border-bottom:90px solid #1db954;
+}
+.layer.two{top:70px}
+.layer.three{top:150px}
+.ornament{
+position:absolute;
+width:18px;height:18px;
+border-radius:50%;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box" id="guest">
+<h2>🎁 Yeni Yıl Mesajı</h2>
+<input id="name" placeholder="Adın">
+<input id="message" placeholder="Mesajın">
+<button onclick="sendMessage()">Gönder</button>
+</div>
+
+<div class="box" id="adminLogin" style="display:none">
+<h2>🔐 Admin</h2>
+<input id="pass" type="password" placeholder="Şifre">
+<button onclick="login()">Giriş</button>
+</div>
+
+<div class="box" id="adminPanel" style="display:none">
+<h2>🎄 Mesajlar</h2>
+<div class="tree" id="tree">
+<div class="layer"></div>
+<div class="layer two"></div>
+<div class="layer three"></div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyD_pa-GRWgkugr2Ifc4u0jfjwJvelX47OQ",
+authDomain: "dgdhhdhfh.firebaseapp.com",
+projectId: "dgdhhdhfh",
+storageBucket: "dgdhhdhfh.appspot.com",
+messagingSenderId: "231138987644",
+appId: "1:231138987644:web:d5b2422d1ddbe33bfec3f9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const ADMIN_PASS = "1234";
+
+window.sendMessage = async () => {
+const name = nameInput.value;
+const message = messageInput.value;
+if(!name || !message) return alert("Boş bırakma");
+
+await addDoc(collection(db,"messages"),{name,message});
+alert("Mesaj gönderildi 🎄");
+nameInput.value="";
+messageInput.value="";
+}
+
+window.login = async () => {
+if(pass.value!==ADMIN_PASS) return alert("Hatalı");
+adminLogin.style.display="none";
+adminPanel.style.display="block";
+
+const snap = await getDocs(collection(db,"messages"));
+snap.forEach(doc=>{
+const m = doc.data();
+const o = document.createElement("div");
+o.className="ornament";
+o.style.background=`hsl(${Math.random()*360},80%,60%)`;
+o.style.left=Math.random()*170+"px";
+o.style.top=Math.random()*230+"px";
+o.onclick=()=>alert(m.name+" : "+m.message);
+tree.appendChild(o);
+});
+}
+
+if(location.hash==="#admin"){
+guest.style.display="none";
+adminLogin.style.display="block";
+}
+</script>
+</body>
+</html>
